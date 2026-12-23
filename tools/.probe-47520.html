@@ -1,0 +1,58 @@
+<!DOCTYPE html><meta charset=utf-8><body style="margin:0">
+<iframe id="f" style="width:1280px;height:1400px;border:0"></iframe><pre id="out" style="display:none"></pre>
+<script>
+localStorage.setItem('ddia:theme', JSON.stringify('light')); localStorage.setItem('ddia:mode', JSON.stringify('read'));
+const f=document.getElementById('f'), out=document.getElementById('out');
+f.onload=async()=>{
+  const win=f.contentWindow, doc=f.contentDocument; const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  await sleep(200);
+  let res='';
+  try{ const r=await (async()=>{
+const root = doc.querySelector('.widget-body');
+const B = (t) => [...root.querySelectorAll('.w-btn')].find(b => b.textContent.trim() === t);
+const seg = (t) => [...root.querySelectorAll('.w-seg button')].find(b => b.textContent.includes(t));
+const cb = (t) => [...root.querySelectorAll('label.w-ctl')].find(b => b.textContent.includes(t)).querySelector('input');
+const sel = root.querySelector('select');
+const skew = root.querySelector('input[type=range]');
+const setSkew = (v) => { skew.value = v; skew.dispatchEvent(new Event('input')); };
+const pick = (v) => { sel.value = v; sel.dispatchEvent(new Event('change')); };
+const out = () => root.querySelector('.w-out').innerText.replace(/\n/g, ' | ');
+const state = () => [...root.querySelectorAll('.w-stage > div > div')].filter(d => d.querySelector('b')).map(d => d.innerText.replace(/\n/g,' ')).join(' || ');
+const res = {};
+// 1. LWW concurrent, no skew
+seg('Last write wins').click();
+B('R1: add item').click(); B('R2: add item').click(); B('⇄ Sync replicas').click();
+res.lww1 = out(); res.lww1state = state();
+// 2. LWW with skew -3: older write wins
+seg('Last write wins').click(); setSkew(-3);
+B('R1: add item').click(); B('R2: add item').click(); B('⇄ Sync replicas').click();
+res.lww2 = out();
+// 3. LWW causal + skew -5
+seg('Last write wins').click(); setSkew(-5);
+B('R1: add item').click(); B('⇄ Sync replicas').click(); B('R2: add item').click(); B('⇄ Sync replicas').click();
+res.lww3 = out();
+setSkew(0);
+// 4. merge: no tombstones, resurrect
+seg('Keep both').click();
+B('R1: add item').click(); B('R2: add item').click(); B('⇄ Sync replicas').click(); res.m1 = out();
+pick('milk'); B('R1: remove item').click(); B('⇄ Sync replicas').click(); res.m2 = out(); res.m2state = state();
+// 5. merge with tombstones
+seg('Keep both').click(); cb('Tombstones').click();
+B('R1: add item').click(); B('R2: add item').click(); B('⇄ Sync replicas').click();
+pick('milk'); B('R1: remove item').click(); B('⇄ Sync replicas').click(); res.m3 = out(); res.m3state = state();
+cb('Tombstones').click();
+// 6. VV
+seg('Version vectors').click();
+B('R1: add item').click(); B('R2: add item').click(); B('⇄ Sync replicas').click(); res.v1 = out(); res.v1state = state();
+B('R1: add item').click(); res.v2 = out();
+B('⇄ Sync replicas').click(); res.v3 = out(); res.v3state = state();
+// causal chain: R1 add, sync, R2 add (builds on R1) , sync
+seg('Version vectors').click();
+B('R1: add item').click(); B('⇄ Sync replicas').click(); B('R2: add item').click(); B('⇄ Sync replicas').click(); res.v4 = out(); res.v4state = state();
+return res;
+  })(); res='PROBE_RESULT '+(typeof r==='string'?r:JSON.stringify(r)); }catch(e){ res='PROBE_ERROR '+(e&&e.stack||e); }
+  const er=doc.getElementById('__errors');
+  out.textContent=res+'\nAPP_ERRORS: '+((er&&er.textContent)||'none');
+};
+f.src="file:///Users/rsablaniya/rahul/ddia-site/index.html#/lab/conflict";
+</script>

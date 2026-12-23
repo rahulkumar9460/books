@@ -1,0 +1,51 @@
+{
+ "w01-ch1-2": [
+  "percentiles",
+  "fanout",
+  "doc-vs-rel",
+  "graph-traverse"
+ ],
+ "w02-ch3a": [
+  "hash-log",
+  "lsm",
+  "bloom"
+ ],
+ "w03-ch3b-4": [
+  "btree",
+  "columnar",
+  "encoding-sizes",
+  "compat"
+ ],
+ "w04-ch5": [
+  "replication-lag",
+  "quorum",
+  "conflict"
+ ],
+ "w05-ch6": [
+  "partition-strategies",
+  "rebalance",
+  "secondary-index"
+ ],
+ "w06-ch7-8": [
+  "anomalies",
+  "mvcc",
+  "timeouts"
+ ],
+ "w07-ch8-9": [
+  "lease-fencing",
+  "clocks",
+  "linearizable",
+  "lamport"
+ ],
+ "w08-ch9-10": [
+  "twopc",
+  "leader-election",
+  "mapreduce"
+ ],
+ "w09-ch11-12": [
+  "partitioned-log",
+  "windows",
+  "idempotency",
+  "dataflow-derive"
+ ]
+}
