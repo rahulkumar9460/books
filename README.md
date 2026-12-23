@@ -3,6 +3,8 @@
 A visual, topic-by-topic study guide for *Designing Data-Intensive Applications* (all 12 chapters).
 No login, no build step, no network: open **`index.html`** in a browser.
 
+[Live link](https://rahulkumar9460.github.io/books/)
+
 - **Quick mode** (⚡) — TL;DR, key points and the main diagram per topic. For revision.
 - **Read mode** (📖) — full explanations, examples, trade-offs and interactive simulations.
 - **Light / dark theme** — toggle at the top right (or press `t`). `m` toggles Quick/Read, `/` or Cmd/Ctrl-K searches.
